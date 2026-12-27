@@ -6,6 +6,7 @@ from typing import Any
 import requests
 from requests.adapters import HTTPAdapter
 
+from router.common.certificate import fetch_certificate_sha256
 from router.common.constants import REQUEST_TIMEOUT_SECONDS, UPLOAD_TIMEOUT_SECONDS
 from router.common.exceptions import RouterConnectionError
 
@@ -45,7 +46,7 @@ class PinnedCertificateAdapter(HTTPAdapter):
 )
 class RouterHttp:
     base_url: str
-    certificate_sha256: str
+    certificate_sha256: str | None = None
     _session: requests.Session = field(
         default_factory=requests.Session,
         init=False,
@@ -58,7 +59,10 @@ class RouterHttp:
         self._session.mount(
             prefix="https://",
             adapter=PinnedCertificateAdapter(
-                certificate_sha256=self.certificate_sha256,
+                certificate_sha256=self.certificate_sha256
+                or fetch_certificate_sha256(
+                    base_url=self.base_url,
+                ),
             ),
         )
 
@@ -94,7 +98,7 @@ class RouterHttp:
             )
             response.raise_for_status()
         except requests.exceptions.SSLError as error:
-            ERROR_MSG = "Falló la conexión TLS: el certificado no coincide con ROUTER_CERTIFICATE_SHA256 o no es válido."
+            ERROR_MSG = "Falló la conexión TLS: el certificado del router cambió o no es válido."
             raise RouterConnectionError(ERROR_MSG) from error
         except requests.RequestException as error:
             ERROR_MSG = f"Falló la descarga de {path}: {type(error).__name__}"
@@ -118,7 +122,7 @@ class RouterHttp:
             )
             response.raise_for_status()
         except requests.exceptions.SSLError as error:
-            ERROR_MSG = "Falló la conexión TLS: el certificado no coincide con ROUTER_CERTIFICATE_SHA256 o no es válido."
+            ERROR_MSG = "Falló la conexión TLS: el certificado del router cambió o no es válido."
             raise RouterConnectionError(ERROR_MSG) from error
         except requests.RequestException as error:
             ERROR_MSG = f"Falló la subida a {path}: {type(error).__name__}"
@@ -149,7 +153,7 @@ class RouterHttp:
             )
             response.raise_for_status()
         except requests.exceptions.SSLError as error:
-            ERROR_MSG = "Falló la conexión TLS: el certificado no coincide con ROUTER_CERTIFICATE_SHA256 o no es válido."
+            ERROR_MSG = "Falló la conexión TLS: el certificado del router cambió o no es válido."
             raise RouterConnectionError(ERROR_MSG) from error
         except requests.RequestException as error:
             ERROR_MSG = f"Falló {method} {path}: {type(error).__name__}"

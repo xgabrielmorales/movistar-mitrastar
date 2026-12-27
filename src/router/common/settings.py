@@ -25,12 +25,13 @@ class BackupSettings(BaseSettings):
 
 
 class RouterSettings(BackupSettings):
-    base_url: str = "https://10.10.10.1:8000"
+    base_url: str = "https://192.168.1.1:8000"
     password: SecretStr = Field(
         min_length=1,
         max_length=64,
     )
-    certificate_sha256: str = Field(
+    certificate_sha256: str | None = Field(
+        default=None,
         pattern=r"^([0-9A-Fa-f]{2}:?){32}$",
     )
     known_devices: dict[MacAddress, str] = Field(
