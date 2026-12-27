@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from router.common.schemas import MacAddress
 
 
-class RouterSettings(BaseSettings):
+class BackupSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="ROUTER_",
         env_file=".env",
@@ -15,6 +15,16 @@ class RouterSettings(BaseSettings):
         hide_input_in_errors=True,
     )
 
+    backup_key: SecretStr | None = None
+
+    @classmethod
+    def from_environment(cls) -> Self:
+        return cls.model_validate(
+            obj={},
+        )
+
+
+class RouterSettings(BackupSettings):
     base_url: str = "https://10.10.10.1:8000"
     password: SecretStr = Field(
         min_length=1,
@@ -26,9 +36,3 @@ class RouterSettings(BaseSettings):
     known_devices: dict[MacAddress, str] = Field(
         default_factory=dict,
     )
-
-    @classmethod
-    def from_environment(cls) -> Self:
-        return cls.model_validate(
-            obj={},
-        )
