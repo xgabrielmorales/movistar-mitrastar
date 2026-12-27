@@ -1,0 +1,12 @@
+CONNECTIONS_PATH = "/cgi-bin/broadband.cgi"
+EDIT_FORM_PATH = "/cgi-bin/wanRemoteNode_GPON_Edit.cgi?wanType={wan_type}&wanIA={wan_ia}"
+INTERNET_CONNECTION = "Internet"
+CONNECTION_NAME_PATTERN = r"MLG_GPONWanName_(\d+)"
+EDIT_ARGUMENTS_PATTERN = r'id="gpon_editBtn{position}"[^>]*editGPONWan\((\d+),(\d+),(\d+),(\d+)\)'
+CURRENT_MTU_PATTERN = r'var\s+wan_mtu\s*=\s*"(\d*)"'
+CURRENT_MRU_PATTERN = r'var\s+wan_mru\s*=\s*"(\d*)"'
+CURRENT_ENCAPSULATION_PATTERN = r'var\s+wan_encap\s*=\s*"([^"]*)"'
+BRIDGE_ENCAPSULATION = "Bridge"
+BRIDGE_MTU = "1500"
+NAT_DISABLED = "Disabled"
+NAT_ENABLED = "Enable"
