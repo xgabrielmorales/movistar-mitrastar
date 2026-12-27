@@ -13,6 +13,7 @@ from router.devices.service import DevicesService
 from router.dhcp.service import DhcpService
 from router.dmz.service import DmzService
 from router.dns.service import DnsService
+from router.lan.service import LanService
 from router.mac_filter.service import MacFilterService
 from router.opah.service import OpahService
 from router.overview.service import OverviewService
@@ -49,6 +50,10 @@ class RouterClient:
         repr=False,
     )
     dhcp: DhcpService = field(
+        init=False,
+        repr=False,
+    )
+    lan: LanService = field(
         init=False,
         repr=False,
     )
@@ -119,6 +124,9 @@ class RouterClient:
             gateway=gateway,
         )
         self.dhcp = DhcpService(
+            gateway=gateway,
+        )
+        self.lan = LanService(
             gateway=gateway,
         )
         self.static_dhcp = StaticDhcpService(

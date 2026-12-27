@@ -11,6 +11,7 @@ from cli.devices.commands import app as devices_app
 from cli.dhcp.commands import app as dhcp_app
 from cli.dmz.commands import app as dmz_app
 from cli.dns.commands import app as dns_app
+from cli.lan.commands import app as lan_app
 from cli.mac_filter.commands import app as mac_filter_app
 from cli.opah.commands import app as opah_app
 from cli.overview.commands import app as overview_app
@@ -42,6 +43,11 @@ app.add_typer(
 app.add_typer(
     typer_instance=dns_app,
     name="dns",
+    rich_help_panel=SETTINGS,
+)
+app.add_typer(
+    typer_instance=lan_app,
+    name="lan",
     rich_help_panel=SETTINGS,
 )
 app.add_typer(

@@ -34,6 +34,21 @@ class LanForm:
     def dhcp_server_enabled(self) -> bool:
         return self._dhcp_mode() == DHCP_SERVER
 
+    def current_dhcp_mode(self) -> str:
+        return self._dhcp_mode()
+
+    def read_lan_address(self) -> tuple[str, str]:
+        return (
+            self._form.value(name="uiViewIPAddr"),
+            self._form.value(name="uiViewNetMask"),
+        )
+
+    def current_pool_size(self) -> int:
+        return int(self._form.value(name="PoolSize") or "0")
+
+    def current_lease_seconds(self) -> int:
+        return int(self._form.value(name="dhcp_LeaseTime") or "0")
+
     def read_dns(self) -> DnsConfig:
         return DnsConfig(
             primary=self._read_server(
@@ -62,22 +77,27 @@ class LanForm:
         dns: DnsConfig,
         dhcp_mode: str,
         pool: tuple[str, str, str] | None = None,
+        lan_ip: str | None = None,
+        lan_netmask: str | None = None,
     ) -> dict[str, str]:
+        effective_ip = lan_ip if lan_ip is not None else self._form.value(name="uiViewIPAddr")
+        effective_netmask = (
+            lan_netmask if lan_netmask is not None else self._form.value(name="uiViewNetMask")
+        )
         primary = self._address(
             server=dns.primary,
             position="First",
+            lan_ip=effective_ip,
         )
         secondary = self._address(
             server=dns.secondary,
             position="Second",
+            lan_ip=effective_ip,
         )
         fields = {
-            **self._form.values(
-                "lanFlag", "lan_VC", "uiViewIPAddr", "lan_RIP", "lan_RIP_Dir", "lan_Multicast"
-            ),
-            "uiViewNetMask": self._form.value(
-                name="uiViewNetMask",
-            ),
+            **self._form.values("lanFlag", "lan_VC", "lan_RIP", "lan_RIP_Dir", "lan_Multicast"),
+            "uiViewIPAddr": effective_ip,
+            "uiViewNetMask": effective_netmask,
             "dhcpFlag": "0",
             "igmp_snoop_act_h": self._flag(
                 radio="igmp_snoop_act",
@@ -161,6 +181,7 @@ class LanForm:
             else self._automatic_address(
                 mode=mode,
                 position=position,
+                lan_ip=self._form.value(name="uiViewIPAddr"),
             )
         )
         return DnsServer.model_validate(
@@ -171,6 +192,7 @@ class LanForm:
         self,
         server: DnsServer,
         position: str,
+        lan_ip: str,
     ) -> str:
         if server.mode is DnsMode.MANUAL:
             return str(
@@ -179,12 +201,14 @@ class LanForm:
         return self._automatic_address(
             mode=server.mode,
             position=position,
+            lan_ip=lan_ip,
         )
 
     def _automatic_address(
         self,
         mode: DnsMode,
         position: str,
+        lan_ip: str,
     ) -> str:
         if mode is DnsMode.ISP:
             address = find_required(
@@ -199,13 +223,7 @@ class LanForm:
                 if address not in {"", "N/A", "no attribute information"}
                 else UNSPECIFIED_IPV4
             )
-        return (
-            self._form.value(
-                name="uiViewIPAddr",
-            )
-            if mode is DnsMode.ROUTER_PROXY
-            else UNSPECIFIED_IPV4
-        )
+        return lan_ip if mode is DnsMode.ROUTER_PROXY else UNSPECIFIED_IPV4
 
     def _conditional_pool(
         self,
