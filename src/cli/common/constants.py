@@ -1,0 +1,11 @@
+READ = "Consultar"
+MODIFY = "Modificar (simulan salvo con --apply)"
+SETTINGS = "Configurar por función"
+TOOLS = "Backup y credenciales"
+MIN_PORT = 1
+MAX_PORT = 65535
+MAX_SSID_INDEX = 2
+SETTINGS_ENV_PREFIX = "ROUTER_"
+PYDANTIC_MESSAGE_PREFIX = "Value error, "
+SECRET_MASK = "********"
+SECRET_FIELDS = {"RN_Password", "PreSharedKey", "WEP_Key1"}
