@@ -1,0 +1,6 @@
+LOGIN_PATH = "/cgi-bin/logIn_mhs.cgi"
+LOGOUT_PATH = "/cgi-bin/logout_advance.cgi"
+ADVANCED_PANEL_PATH = "/cgi-bin/indexmain.cgi"
+ADVANCED_PANEL_MARKER = "logout_advance.cgi"
+SESSION_ID_PATTERN = r"var\s+sid\s*=\s*'([0-9a-f]+)'"
+SUBMIT_FLAG = "1"
